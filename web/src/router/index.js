@@ -4,6 +4,8 @@ import PkIndexView from "../views/pk/PkIndexView"
 import RanklistIndexView from "../views/ranklist/RanklistIndexView"
 import UserBotIndexView from "../views/user/bot/UserBotIndexView"
 import RecordIndexView from "../views/record/RecordIndexView"
+import UserAccountLoginView from "../views/user/account/UserAccountLoginView"
+import UserAccountLoginRegisterView from "../views/user/account/UserAccountRegisterView"
 
 const routes = [
   {
@@ -30,6 +32,16 @@ const routes = [
     path: "/user/bot/",
     name: "user_bot_index",
     component: UserBotIndexView,
+  },
+  {
+    path: "/user/account/login/",
+    name: "user_account_login",
+    component: UserAccountLoginView,
+  },
+  {
+    path: "/user/account/register/",
+    name: "user_account_register",
+    component: UserAccountLoginRegisterView,
   },
   {
     path: "/404/",

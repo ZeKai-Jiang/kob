@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/pk/")
+@RequestMapping("/api/pk/")
 public class BotInfoController {
     @RequestMapping("getbotinfo/")
     public Map<String, String> getBotInfo() {
