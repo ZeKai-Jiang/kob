@@ -1,4 +1,4 @@
-package com.kob.backend.controller;
+package com.kob.backend.controller.user.account;
 
 import com.kob.backend.service.user.account.RegisterService;
 import org.springframework.beans.factory.annotation.Autowired;
