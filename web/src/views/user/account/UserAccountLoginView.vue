@@ -1,5 +1,5 @@
 <template>
-    <ContentField>
+    <ContentField v-if="!$store.state.user.pulling_info">
         <div class="row justify-content-md-center">
             <div class="col-3">
                 <form @submit.prevent="login">
@@ -34,6 +34,22 @@ export default {
         let username = ref('');
         let password = ref('');
         let error_message = ref('');
+        let show_content = ref(false);
+
+        const jwt_token = localStorage.getItem("jwt_token");
+        if (jwt_token) {
+            store.commit("updateToken", jwt_token);
+            store.dispatch("getinfo", {
+                success() {
+                    router.push({name: "home"});
+                },
+                error() {
+                    store.commit("updatePullingfInfo", false);
+                }
+            })
+        } else {
+            store.commit("updatePullingfInfo", false);
+        }
 
         const login = () => {
             error_message.value = "";
@@ -44,7 +60,6 @@ export default {
                     store.dispatch("getinfo", {
                         success() {
                             router.push({name: 'home'})
-                            console.log(store.state.user)
                         }
                     })
                 },
@@ -55,6 +70,7 @@ export default {
         }
 
         return {
+            show_content,
             username,
             password,
             error_message,

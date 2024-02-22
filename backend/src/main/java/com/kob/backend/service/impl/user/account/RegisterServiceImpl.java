@@ -30,7 +30,8 @@ public class RegisterServiceImpl implements RegisterService {
             return map;
         }
         if(password == null || confirmedPassword == null) {
-            map.put("erros_message", "密码不能为空");
+            map.put("error_message", "密码不能为空");
+            return map;
         }
 
         username = username.trim();
@@ -39,7 +40,8 @@ public class RegisterServiceImpl implements RegisterService {
             return map;
         }
         if(password.length() == 0 || confirmedPassword.length() == 0) {
-            map.put("erros_message", "密码不能为空");
+            map.put("error_message", "密码不能为空");
+            return map;
         }
 
         if(username.length() > 100) {
