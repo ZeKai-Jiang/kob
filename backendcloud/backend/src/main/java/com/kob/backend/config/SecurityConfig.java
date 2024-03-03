@@ -94,7 +94,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests()
                 .requestMatchers("/api/user/account/token/").permitAll()
                 .requestMatchers("/api/user/account/register/").permitAll()
-                .requestMatchers("/pk/start/game/")
+                .requestMatchers("/pk/start/game/", "/pk/receive/bot/move/")
                 .access((authentication, context) ->
                         new AuthorizationDecision(
                                 new IpAddressMatcher("127.0.0.1").matches(context.getRequest())
