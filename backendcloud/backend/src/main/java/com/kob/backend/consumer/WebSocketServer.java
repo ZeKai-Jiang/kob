@@ -24,6 +24,9 @@ import java.io.IOException;
 import java.util.Iterator;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 @Component
 @ServerEndpoint("/websocket/{token}")  // 注意不要以'/'结尾
@@ -33,6 +36,8 @@ public class WebSocketServer {
     private User user;
     private Session session = null;
     public Game game = null;
+    private boolean isOnline = true;
+    private ScheduledFuture<?> reconnectTimer = null;
     private final static String addPlayerUrl = "http://127.0.0.1:3001/player/add/";
     private final static String removePlayerUrl = "http://127.0.0.1:3001/player/remove/";
 
@@ -65,19 +70,60 @@ public class WebSocketServer {
         this.user = userMapper.selectById(userId);
 
         if (this.user != null) {
+            // 检查是否为重连
+            WebSocketServer oldServer = users.get(userId);
+            if (oldServer != null) {
+                // 取消之前的定时器
+                if (oldServer.reconnectTimer != null) {
+                    oldServer.reconnectTimer.cancel(true);
+                }
+                // 恢复游戏引用
+                this.game = oldServer.game;
+                // 发送当前游戏状态给重连玩家
+                if (this.game != null && "playing".equals(this.game.getStatus())) {
+                    JSONObject respGame = new JSONObject();
+                    respGame.put("a_id", this.game.getPlayerA().getId());
+                    respGame.put("a_sx", this.game.getPlayerA().getSx());
+                    respGame.put("a_sy", this.game.getPlayerA().getSy());
+                    respGame.put("b_id", this.game.getPlayerB().getId());
+                    respGame.put("b_sx", this.game.getPlayerB().getSx());
+                    respGame.put("b_sy", this.game.getPlayerB().getSy());
+                    respGame.put("map", this.game.getG());
+                    JSONObject resp = new JSONObject();
+                    resp.put("event", "reconnect-game");
+                    resp.put("game", respGame);
+                    this.sendMessage(resp.toJSONString());
+                }
+            }
             users.put(userId, this);
+            isOnline = true;
         }
         else {
             this.session.close();
         }
-
     }
 
     @OnClose
     public void onClose() {
         System.out.println("disconnected!");
         if (this.user != null) {
-            users.remove(this.user.getId());
+            isOnline = false;
+            // 启动30秒重连定时器
+            reconnectTimer = Executors.newSingleThreadScheduledExecutor().schedule(() -> {
+                if (!isOnline && game != null) {
+                    // 超时未重连，判负
+                    synchronized (game) {
+                        if (game.getPlayerA().getId().equals(user.getId())) {
+                            game.setLoser("A");
+                        } else if (game.getPlayerB().getId().equals(user.getId())) {
+                            game.setLoser("B");
+                        }
+                        game.setStatus("finished");
+                        game.sendResult();
+                    }
+                }
+                users.remove(this.user.getId());
+            }, 30, TimeUnit.SECONDS);
         }
     }
 
