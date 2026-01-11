@@ -177,7 +177,7 @@ public class Game extends Thread {
         sendBotCode(playerA);
         sendBotCode(playerB);
 
-        for (int i = 1; i <= 50; i ++) {
+        for (int i = 1; i <= 600; i ++) {
             try {
                 Thread.sleep(100);
                 lock.lock();
@@ -327,3 +327,15 @@ public class Game extends Thread {
         }
     }
 }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setLoser(String loser) {
+        this.loser = loser;
+    }
