@@ -1,4 +1,4 @@
-package com.kob.backend.service.impl.user.account;
+package com.kob.backend.service.impl.record.user.account;
 
 import com.kob.backend.pojo.User;
 import com.kob.backend.service.impl.utils.UserDetailsImpl;

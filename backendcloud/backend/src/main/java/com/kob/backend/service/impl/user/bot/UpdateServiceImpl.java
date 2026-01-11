@@ -1,4 +1,4 @@
-package com.kob.backend.service.impl.user.bot;
+package com.kob.backend.service.impl.record.user.bot;
 
 import com.kob.backend.mapper.BotMapper;
 import com.kob.backend.pojo.Bot;
